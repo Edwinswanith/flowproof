@@ -1,0 +1,41 @@
+id: API01
+name: API call with variable storage
+role: admin
+tags: [api, integration]
+timeout_ms: 60000
+
+steps:
+  - name: Create resource via API
+    action: api_call
+    method: POST
+    url: /api/resources
+    headers:
+      Content-Type: application/json
+    body:
+      name: Test Resource ${UUID}
+      type: test
+    expect_status: 201
+    store_response: created_resource
+
+  - name: Navigate to resource page
+    action: goto
+    url: /resources/${var.created_resource.body.id}
+    wait_until: networkidle
+
+  - name: Verify resource displayed
+    action: assert
+    type: text
+    selector: '[data-testid="resource-name"]'
+    expected: ${var.created_resource.body.name}
+    comparison: equals
+
+  - name: Delete resource via API
+    action: api_call
+    method: DELETE
+    url: /api/resources/${var.created_resource.body.id}
+    expect_status: 204
+
+assertions:
+  - type: url
+    expected: /resources/
+    comparison: contains

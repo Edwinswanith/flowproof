@@ -1,0 +1,38 @@
+id: AUTH01
+name: User can log in successfully
+role: user
+tags: [smoke, auth]
+timeout_ms: 60000
+
+steps:
+  - name: Navigate to login page
+    action: goto
+    url: /login
+    wait_until: networkidle
+
+  - name: Enter email
+    action: fill
+    selector: '[data-testid="login-email"]'
+    value: user@example.com
+
+  - name: Enter password
+    action: fill
+    selector: '[data-testid="login-password"]'
+    value: ${ENV:FLOWPROOF_USER_PASSWORD}
+
+  - name: Click login button
+    action: click
+    selector: '[data-testid="login-submit"]'
+
+  - name: Wait for dashboard
+    action: wait
+    for: selector
+    selector: '[data-testid="dashboard"]'
+    state: visible
+
+assertions:
+  - type: url
+    expected: /dashboard
+    comparison: contains
+  - type: visible
+    selector: '[data-testid="user-menu"]'

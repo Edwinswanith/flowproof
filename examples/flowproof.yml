@@ -1,0 +1,97 @@
+version: "1.0"
+
+project:
+  name: example-app
+  app_url: http://localhost:3000
+  scenarios_dir: ./scenarios
+
+runner:
+  browser: chromium
+  headless: true
+  viewport:
+    width: 1280
+    height: 720
+  timeouts:
+    default_ms: 30000
+    navigation_ms: 60000
+    action_ms: 10000
+
+auth:
+  strategy: session_cookie
+  roles:
+    admin:
+      email: admin@example.com
+      password: ${FLOWPROOF_ADMIN_PASSWORD}
+    user:
+      email: user@example.com
+      password: ${FLOWPROOF_USER_PASSWORD}
+  login:
+    url: /login
+    method: form_submit
+    selectors:
+      email: '[data-testid="login-email"]'
+      password: '[data-testid="login-password"]'
+      submit: '[data-testid="login-submit"]'
+      success: '[data-testid="dashboard"]'
+
+reset:
+  strategy: seed_script
+  before_each_scenario: true
+  after_each_scenario: false
+  seed:
+    commands:
+      - npm run db:reset
+      - npm run db:seed
+    timeout_ms: 60000
+
+evidence:
+  level: ci_minimal
+  screenshots:
+    on_failure: true
+    on_each_step: false
+  trace:
+    enabled: true
+    on_failure_only: true
+  video:
+    enabled: false
+
+safety:
+  allowed_base_urls:
+    - http://localhost:3000
+    - http://127.0.0.1:3000
+  require_data_testid: false
+  warn_on_missing_testid: true
+  blocked_urls:
+    - /admin/destroy
+    - /admin/reset-all
+  blocked_selectors:
+    - '[data-testid="delete-all"]'
+    - '[data-testid="danger-zone"]'
+  forbid_force_actions: true
+  max_scenario_ms: 300000
+  max_step_ms: 30000
+
+report:
+  output_dir: ./flowproof-reports
+  artifacts_dir: ./flowproof-artifacts
+  format: both
+  redact:
+    enabled: true
+    patterns:
+      - password
+      - token
+      - secret
+      - api_key
+      - authorization
+
+llm:
+  provider: gemini
+  api_key: ${GEMINI_API_KEY}
+  model: gemini-1.5-pro
+  features:
+    error_analysis: true
+    selector_hints: true
+    run_summaries: true
+  thresholds:
+    min_confidence: 0.7
+    human_review_below: 0.5
